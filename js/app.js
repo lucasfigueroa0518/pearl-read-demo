@@ -472,7 +472,7 @@
   $("key").addEventListener("pointercancel", keyUp);
   $("key").addEventListener("contextmenu", (e) => e.preventDefault());
   $("back").addEventListener("click", back);
-  if (touch) { $("key-name").textContent = "Tap, then hold"; $("key").classList.add("touch"); document.querySelector(".mackey .word").textContent = "tap, hold"; }
+  if (touch) { $("key-name").textContent = "Tap, then hold"; $("key").classList.add("touch"); document.querySelector(".mackey .word").textContent = "tap, hold"; document.querySelector("#back span").textContent = "Got the last one wrong? Tap to go back"; }
 
   // ---- 9. The end of a session. A story chapter ends on its cliffhanger and leads straight into the next one:
   // one button, already counting down, with the next chapter's pay on it. Everything else steps back.

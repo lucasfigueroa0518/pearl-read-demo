@@ -464,3 +464,25 @@ button.video-frame { display: block; width: 100%; padding: 0; border: 0; cursor:
 .rewatch svg { width: 13px; height: 13px; }
 .rewatch:hover { color: var(--ink); background: rgba(30,30,60,.08); }
 #screen-phone { position: relative; padding-top: 44px; }
+
+/* ---- Phones: one pass over every screen */
+main { overflow-x: clip; }                                   /* the finish-screen glow never makes the page scroll sideways */
+.get-app.btn + .money { margin-left: 10px; }
+.get-app[hidden] + .money { margin-left: auto; }
+@media (max-width: 860px) {
+  .nav .bar { justify-content: flex-start; }                 /* Mac button sits beside the balance, not mid-bar */
+  .links + .get-app.btn { margin-left: auto; }               /* the Read / Cash out links are hidden here */
+  main { padding-bottom: 72px; }                             /* room under the last button for the Demo chip */
+  .demo { bottom: calc(14px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 520px) {
+  #screen-signin .pic { max-width: 190px; }                  /* all three sign-in buttons fit on the first screen */
+  .launch { gap: 18px; }
+  .launch-frame { border-radius: 20px; }
+  .launch-stand .soon { bottom: 14px; width: max-content; max-width: calc(100% - 24px); white-space: normal; text-align: center; font-size: .8rem; padding: 6px 12px; }
+  .rewatch { font-size: .8rem; }
+  /* The pay after each line sits in the picture's top-right corner, clear of the face. */
+  .earn-side { top: 10px; bottom: auto; right: 10px; width: 140px; height: 96px; }
+  .pp { font-size: 1.05rem; padding: 6px 12px; }
+  .pp-stack { gap: 6px; }
+}
