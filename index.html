@@ -1,0 +1,407 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pearl · Get paid to read</title>
+<meta name="claude:search" content="A clickable demo of Pearl's read-and-earn site: readers sign in, watch the launch video, then mouth stories and news one line at a time and see the pay land after each line. Soft pastel clay-style pages with a big blue Control key, a running balance and a cash-out screen. A product prototype or onboarding demo.">
+<meta name="description" content="Read with Pearl, mouth the words, get paid. A front-end demo.">
+<link rel="icon" href="art/pearl.png">
+<link rel="stylesheet" href="css/liam.css">
+<link rel="stylesheet" href="css/harvest.css">
+</head>
+<!-- Data Harvesting: a front-end demo of Pearl's paid training site. It starts from Liam's training page
+     (silent-dictation backend/src/train.html): its styles are copied unchanged into css/liam.css and its screens
+     are kept where they still fit. Nothing here talks to a server: sign-in, texts, pay and bank transfers are
+     pretend, the camera is live but nothing is recorded. The plan: https://claude.ai/artifact/Yb7faexuX1hk3Q5teTK959 -->
+<body data-mood="welcome">
+<div class="sky" aria-hidden="true"><i></i><i></i></div>
+
+<header class="nav">
+  <div class="bar">
+    <a class="brand" href="#library" data-go="library" aria-label="Pearl, home"><span class="pearl" aria-hidden="true"></span><span>Pearl</span><span class="beta">READ &amp; EARN</span></a>
+    <nav class="links" id="links" hidden>
+      <a href="#library" data-go="library">Read</a>
+      <a href="#wallet" data-go="wallet">Cash out</a>
+    </nav>
+    <a class="get-app btn btn-primary small" id="get-app" href="https://usepearl.app/download" target="_blank" rel="noopener" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Download Pearl</span></a>
+    <button class="money" id="money" type="button" data-go="wallet" hidden aria-label="Your earnings. Open cash out.">
+      <span class="money-coin" aria-hidden="true"></span>
+      <span class="money-amount" id="money-amount" aria-live="polite">$0.00</span>
+      <span class="money-label">to cash out</span>
+      <span class="money-pop" id="money-pop" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Sign in: the same Pearl account as the app. Google, GitHub, or a code to their email. -->
+  <section class="screen split" id="screen-signin" hidden>
+    <div class="txt">
+      <h1 class="h1 hero-h1" tabindex="-1" aria-label="Read the news. Teach Pearl. Get paid.">
+        <span class="hero-line">Read the news.</span>
+        <span class="hero-line">Teach Pearl.</span>
+        <span class="hero-paid"><span class="paid">Get paid.</span><span class="obj" aria-hidden="true"><img src="art/pearl.png" alt=""></span></span>
+      </h1>
+      <div class="with stack">
+        <button class="btn btn-ghost" type="button" data-signin="Google"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.530H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.430 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>Continue with Google</button>
+        <button class="btn btn-ghost" type="button" data-signin="GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Continue with GitHub</button>
+        <button class="btn btn-ghost" type="button" data-signin="email"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7.5l8 5.5 8-5.5"/></svg>Continue with email</button>
+      </div>
+      <p class="fine">Use your Pearl account, or start a new one.</p>
+    </div>
+    <figure class="pic"><img src="art/art-lock.jpg" alt="Pearl beside a padlock"></figure>
+  </section>
+
+  <!-- 2. One account per phone number, checked by text. -->
+  <!-- 1b. The launch video, right after sign-in: it plays by itself, can be skipped, and moves on when it ends. -->
+  <section class="screen launch" id="screen-video" hidden>
+    <h1 class="h1" tabindex="-1">This is Pearl.</h1>
+    <div class="launch-frame" id="launch-frame">
+      <video id="launch-video" playsinline preload="auto" hidden></video>
+      <div class="launch-stand" id="launch-stand" aria-hidden="true"><img src="art/pearl-news.jpg" alt=""><span class="soon">The launch video premieres January 5. This stand-in plays for 12 seconds.</span></div>
+      <button class="launch-sound" id="launch-sound" type="button" hidden>Tap for sound</button>
+      <i class="launch-bar" aria-hidden="true"><b id="launch-bar"></b></i>
+    </div>
+    <button class="btn btn-ghost small launch-skip" id="launch-skip" type="button">Skip video</button>
+  </section>
+
+  <section class="screen split" id="screen-phone" hidden>
+    <button class="rewatch" id="rewatch" type="button"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>Watch the video again</button>
+    <div class="txt">
+      <h1 class="h1" tabindex="-1">What's your phone number?</h1>
+      <p class="lede">One account per number keeps the pay fair for everyone. We'll text you a code.</p>
+      <form class="txt" id="phone-form" novalidate>
+        <div class="field phone-field">
+          <span class="phone-cc" aria-hidden="true">+1</span>
+          <label class="sr" for="phone">Your phone number</label>
+          <input class="input" id="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="(617) 555-0123">
+        </div>
+        <button class="btn btn-primary" type="submit" data-arrow>Text me a code</button>
+      </form>
+      <form class="txt" id="phone-code-form" hidden novalidate>
+        <p class="lede">Sent to <b id="phone-to"></b>. Any six digits work in this demo.</p>
+        <div class="code" data-code="phone"></div>
+      </form>
+    </div>
+    <figure class="pic"><img src="art/art-badge.jpg" alt="Pearl beside a member's badge"></figure>
+  </section>
+
+  <!-- 3. Before the camera: Liam's consent screen, kept, in one page. -->
+  <section class="screen solo" id="screen-consent" hidden>
+    <div class="txt consent">
+      <h1 class="h1" tabindex="-1">Before the camera comes on.</h1>
+      <div class="ticks">
+        <label class="tick"><input type="checkbox" id="agree-adult"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>I'm 18 or over, I live in the United States, and I'm the only person on camera.</span></label>
+        <label class="tick"><input type="checkbox" id="agree-record"><span class="box" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span>I agree to Pearl recording my face, and keeping and using the recordings to train its lip-reading models.</span></label>
+      </div>
+      <details class="more">
+        <summary>More details</summary>
+        <dl>
+          <div><dt>What we record</dt><dd>Video of your face as you mouth each sentence. Never sound, and never your screen.</dd></div>
+          <div><dt>What it's for</dt><dd>Training and testing Pearl's lip-reading models. Never to identify you.</dd></div>
+          <div><dt>Who sees it</dt><dd>Pearl's founders, to check recordings. Never published or sold.</dd></div>
+          <div><dt>How long</dt><dd>Until you delete them, and no longer than two years after your last session.</dd></div>
+          <div><dt>What you get</dt><dd>Paid for every word you mouth, from the first one.</dd></div>
+        </dl>
+      </details>
+      <button class="btn btn-primary" id="consent-go" disabled data-arrow>Agree and continue</button>
+    </div>
+  </section>
+
+  <!-- 4. The camera check. -->
+  <section class="screen split" id="screen-camera" hidden>
+    <div class="txt">
+      <h1 class="h1" tabindex="-1">Let's check your camera.</h1>
+      <p class="lede" id="camera-said">Sit facing the light, with your whole face in the frame.</p>
+      <div class="row">
+        <button class="btn btn-primary" id="camera-on" data-arrow>Turn on the camera</button>
+        <button class="btn btn-primary" id="camera-go" hidden data-arrow>Looks good</button>
+        <button class="link" id="camera-skip" type="button">No camera right now? Continue anyway</button>
+      </div>
+    </div>
+    <div class="cam" id="cam-box">
+      <img src="art/art-camera.jpg" alt="">
+      <video data-cam playsinline muted aria-label="Your camera"></video>
+      <span class="live"><i aria-hidden="true"></i>Camera on</span>
+      <span class="face-ring" aria-hidden="true"></span>
+    </div>
+  </section>
+
+  <!-- 5. Do you belong to any of these groups? Then their questions, paid a set at a time. -->
+  <section class="screen solo" id="screen-groups" hidden>
+    <div class="txt">
+      <p class="eyebrow">One last thing</p>
+      <h1 class="h1" tabindex="-1">Do you belong to any of these groups?</h1>
+      <p class="lede">Pick all that fit.</p>
+      <div class="groups" id="groups" role="group" aria-label="Groups"></div>
+      <div class="row">
+        <button class="btn btn-primary" id="groups-go" disabled data-arrow>Continue</button>
+        <button class="link" id="groups-none" type="button">None of these</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen solo" id="screen-offer" hidden>
+    <div class="offer">
+      <img class="offer-art" src="art/art-gold.webp" alt="">
+      <h1 class="h1" tabindex="-1" id="offer-title"></h1>
+      <p class="lede">Tap your answers. It takes about a minute, and it's paid the moment you finish each set.</p>
+      <div class="row center">
+        <button class="btn btn-primary" id="offer-yes" data-arrow>Let's do it</button>
+        <button class="link" id="offer-no" type="button">Not now</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen solo" id="screen-ask" hidden>
+    <div class="txt ask">
+      <div class="ask-top">
+        <span class="ask-set" id="ask-set"></span>
+        <span class="ask-pay" id="ask-pay"></span>
+      </div>
+      <div class="meter"><div class="bar"><i id="ask-fill"></i></div></div>
+      <h1 class="h1 ask-q" tabindex="-1" id="ask-q"></h1>
+      <div class="chips" id="ask-chips" role="group" aria-labelledby="ask-q"></div>
+    </div>
+  </section>
+
+  <!-- 6. The library: what to read today. News or Stories. -->
+  <section class="screen" id="screen-library" hidden>
+    <div class="lib-head">
+      <div>
+        <p class="eyebrow" id="lib-hello">Welcome back</p>
+        <h1 class="h1" tabindex="-1">What would you like to read today?</h1>
+      </div>
+      <div class="switch" role="tablist" aria-label="What to read">
+        <button role="tab" id="tab-stories" aria-selected="true" data-shelf="stories">Stories</button>
+        <button role="tab" id="tab-news" aria-selected="false" data-shelf="news">News<i class="new-dot" aria-hidden="true"></i></button>
+        <i class="switch-knob" aria-hidden="true"></i>
+      </div>
+    </div>
+    <div class="shelf" id="shelf" role="tabpanel"></div>
+    <div class="lib-foot">
+      <button class="pill-how" id="how-open" type="button"><span class="pearl blue" aria-hidden="true"></span>How training Pearl works</button>
+      <div class="race sheet">
+        <div class="race-top"><b>Race to the next Pearl model</b><span id="race-said"></span></div>
+        <div class="race-bar"><i id="race-fill"></i></div>
+        <p class="fine">Every word anyone reads here brings the next, sharper Pearl closer. <span id="race-you"></span></p>
+      </div>
+    </div>
+    <div class="app-strip sheet">
+      <button class="app-thumb" type="button" data-video aria-label="Watch Pearl's launch video"><img src="art/pearl-news.jpg" alt=""><span class="play" aria-hidden="true"></span></button>
+      <div class="app-said">
+        <b>Meet Pearl, the app you're training.</b>
+        <span>Mouth anything at your Mac and Pearl types it. Every line you read here teaches it your lips.</span>
+        <span class="fine">Download it and finish setup to become a Founding Member, with 3 months of Pro free.</span>
+      </div>
+      <div class="app-do">
+        <a class="btn btn-primary small" href="https://usepearl.app/download" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download for Mac</a>
+        <button class="btn btn-ghost small" type="button" data-video><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>Watch the video</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. How to mouth, once, before the first reading: Liam's screen, with Control in place of space. -->
+  <section class="screen solo" id="screen-how" hidden>
+    <div class="how">
+      <span class="mackey" role="img" aria-label="Tap Control, then hold it"><span class="sym" aria-hidden="true">⌃</span><span class="word" aria-hidden="true">control</span></span>
+      <h1 class="h1" tabindex="-1">Tap, then hold. Mouth the words.</h1>
+      <p class="lede" id="how-said">Lips only. No voice, not even a whisper.</p>
+      <button class="btn btn-primary" id="how-go" data-arrow>Start reading</button>
+    </div>
+  </section>
+
+  <!-- 8. Reading: one card at a time, the camera, the key, and the pay. -->
+  <section class="screen read" id="screen-read" data-state="idle" hidden>
+    <div class="meter">
+      <div class="bar" role="progressbar" aria-label="Cards done" aria-valuemin="0" aria-valuemax="100"><i id="meter-fill"></i></div>
+      <div class="where"><span id="meter-title"></span><span id="meter-left"></span></div>
+    </div>
+    <div class="reading">
+      <h1 class="sentence" id="sentence" tabindex="-1"></h1>
+      <div class="stage-wrap">
+      <div class="stage" id="stage">
+        <img class="stage-stand" src="art/art-camera.jpg" alt="">
+        <video data-cam playsinline muted aria-label="Your camera"></video>
+        <span class="live"><i aria-hidden="true"></i><span id="rec-time">0:00</span></span>
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+      </div>
+      <div class="earn-side" id="earn-side" aria-hidden="true"></div>
+      </div>
+      <div class="hold">
+        <button class="spacebar ctrl" id="key" type="button" aria-label="Tap, then hold while you mouth the sentence"><span class="keyname" id="key-name">control</span></button>
+        <p class="status" id="status" aria-live="polite"></p>
+        <button class="back" id="back" type="button" data-off><kbd aria-hidden="true">B</kbd><span>Got the last one wrong? Press B to go back</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. The end of a session. A story leads straight into its next chapter. -->
+  <section class="screen solo" id="screen-done" hidden>
+    <div class="done" id="done">
+      <p class="eyebrow center" id="done-eyebrow">Session complete</p>
+      <div class="money-stage" id="money-stage">
+        <div class="fx" id="fx" aria-hidden="true"></div>
+        <p class="done-money" id="done-money" aria-live="polite">$0.00</p>
+      </div>
+      <p class="done-said" id="done-said">earned this session</p>
+      <div class="cliff sheet" id="done-next" hidden>
+        <div class="cliff-head">
+          <img id="next-art" src="" alt="">
+          <div>
+            <p class="cliff-series" id="next-series"></p>
+            <span class="dots" id="next-dots" aria-hidden="true"></span>
+          </div>
+        </div>
+        <blockquote class="cliff-hook" id="next-hook"></blockquote>
+        <div class="cliff-up">
+          <p class="cliff-label">Up next</p>
+          <p class="next-title" id="next-title"></p>
+          <p class="card-pay" id="next-pay"></p>
+        </div>
+        <button class="btn btn-primary btn-next" id="next-go" type="button"><i class="btn-fill" id="next-fill" aria-hidden="true"></i><span id="next-go-said">Read Chapter 2</span><span class="cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <p class="cliff-auto" id="next-auto"><span id="next-count"></span> <button class="link" id="next-stop" type="button">Stay here</button></p>
+      </div>
+      <ul class="done-stats sheet" id="done-stats"></ul>
+      <div class="row center">
+        <button class="btn btn-primary" id="done-again" data-arrow>Read another</button>
+        <button class="btn btn-ghost" id="done-cash">Cash out <span id="done-cash-amt"></span></button>
+      </div>
+      <div class="app-card sheet">
+        <button class="app-thumb" type="button" data-video aria-label="Watch Pearl's launch video"><img src="art/pearl-key.jpg" alt=""><span class="play" aria-hidden="true"></span></button>
+        <div class="app-said">
+          <b>Now try the real thing.</b>
+          <span>Tap and hold the same key, mouth anything, and Pearl types it on your Mac. The lips you just trained help it read yours.</span>
+        </div>
+        <a class="btn btn-ghost small" href="https://usepearl.app/download" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download Pearl</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Cash out: the balance, the bank, the transfer, and what was sent before. -->
+  <section class="screen" id="screen-wallet" hidden>
+    <div class="wallet">
+      <div class="wallet-main">
+        <p class="eyebrow">Cash out</p>
+        <p class="wallet-balance" id="wallet-balance">$0.00</p>
+        <p class="lede" id="wallet-said"></p>
+        <div class="race-bar" id="wallet-progress-bar"><i id="wallet-fill"></i></div>
+        <div class="bank sheet" id="bank-card"></div>
+        <div class="row">
+          <button class="btn btn-primary" id="cash-go" data-arrow>Transfer to my bank</button>
+        </div>
+        <p class="fine">Sent by ACH from Pearl's Mercury business account. Free, and it arrives in 1 to 2 business days.</p>
+        <div class="history sheet">
+          <h2>Transfers</h2>
+          <ul id="history"></ul>
+        </div>
+      </div>
+      <aside class="wallet-side">
+        <div class="video sheet">
+          <button class="video-frame" type="button" data-video aria-label="Watch Pearl's launch video"><img src="art/pearl-news.jpg" alt=""><span class="play" aria-hidden="true"></span></button>
+          <div class="video-said"><b>This is Pearl.</b> Watch the launch video, then try the app you've been training. Your reading here carries over to your Pearl account.
+            <a class="btn btn-primary small" href="https://usepearl.app/download" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download Pearl for Mac</a></div>
+        </div>
+        <button class="community sheet" type="button" data-community><span class="wa" aria-hidden="true"></span><span><b>Join the Founding Members community</b><span>Early builds, launch news and the people training Pearl, on WhatsApp.</span></span></button>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<!-- How training Pearl works: opened from the pill under the shelf. -->
+<dialog class="howto" id="howto" aria-labelledby="howto-title">
+  <form method="dialog" class="howto-in">
+    <button class="x" value="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="eyebrow">How training Pearl works</p>
+    <h2 id="howto-title">You read. Pearl learns to read lips. You get paid.</h2>
+    <ol class="steps-how">
+      <li><b>Pick something you'd enjoy.</b> Today's news, or a chapter of a story.</li>
+      <li><b>Tap Control, then hold it, and mouth each line.</b> Lips only, no voice. Let go when you're done. It's the same move as the Pearl app.</li>
+      <li><b>Every word pays $0.0032.</b> At a normal pace that's about $27 an hour, and you see it land after every line.</li>
+      <li><b>Cash out from $6.72</b> straight to your bank, free, in 1 to 2 business days.</li>
+    </ol>
+    <p class="fine">Why it matters: Pearl turns silent lip movements into text. Every face that reads here makes it understand more people, in more light, on more cameras.</p>
+    <button class="btn btn-primary" value="close" data-arrow>Got it</button>
+  </form>
+</dialog>
+
+<!-- Adding a bank, and confirming a transfer. -->
+<dialog class="howto" id="bank-dialog" aria-labelledby="bank-title">
+  <form class="howto-in" id="bank-form" novalidate>
+    <button class="x" type="button" data-close aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="eyebrow">Add your bank</p>
+    <h2 id="bank-title">Where should we send your money?</h2>
+    <label class="lab">Name on the account<input class="input" id="bank-name" autocomplete="name" placeholder="Alex Rivera"></label>
+    <label class="lab">Routing number<input class="input" id="bank-routing" inputmode="numeric" maxlength="9" placeholder="9 digits"></label>
+    <label class="lab">Account number<input class="input" id="bank-account" inputmode="numeric" maxlength="17" placeholder="Account number"></label>
+    <div class="chips" id="bank-kind" role="radiogroup" aria-label="Account type"><button type="button" class="chip" aria-pressed="true" data-kind="Checking">Checking</button><button type="button" class="chip" aria-pressed="false" data-kind="Savings">Savings</button></div>
+    <p class="fine">Demo only: nothing you type here is kept or sent.</p>
+    <button class="btn btn-primary" type="submit" id="bank-save" disabled data-arrow>Save bank</button>
+  </form>
+</dialog>
+
+<dialog class="howto" id="sent-dialog" aria-labelledby="sent-title">
+  <form method="dialog" class="howto-in sent">
+    <img class="sent-art" src="art/art-gold.webp" alt="">
+    <p class="eyebrow center">On its way</p>
+    <h2 id="sent-title"><span id="sent-amt"></span> is headed to your bank.</h2>
+    <p class="lede" id="sent-said"></p>
+    <button class="btn btn-primary" value="close">Done</button>
+  </form>
+</dialog>
+
+<div class="cheer" id="cheer" role="status" hidden></div>
+
+<!-- The weekly limit: nobody sees it until they reach it. Then it says so, and points at the app. -->
+<dialog class="howto" id="limit-dialog" aria-labelledby="limit-title">
+  <form method="dialog" class="howto-in limit">
+    <button class="x" value="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <span class="pearl gold big" aria-hidden="true"></span>
+    <h2 id="limit-title">You earned this week's full <span class="gold-text">$40</span>.</h2>
+    <p class="lede">That's the most reading pays in a week. It starts again on Monday. You can keep reading until then, and Pearl keeps learning from it.</p>
+    <button class="video-frame" type="button" data-video aria-label="Watch Pearl's launch video"><img src="art/pearl-news.jpg" alt=""><span class="play" aria-hidden="true"></span></button>
+    <p class="fine">While you wait, try the Pearl you've been training. Your reading here carries over to your account.</p>
+    <div class="row center">
+      <a class="btn btn-primary" href="https://usepearl.app/download" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download Pearl for Mac<span class="cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg></span></a>
+      <button class="btn btn-ghost" value="close">Keep reading</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- The launch video. It is published on January 5; until then the frame says so. -->
+<dialog class="howto video-dialog" id="video-dialog" aria-labelledby="video-title">
+  <form method="dialog" class="howto-in">
+    <button class="x" value="close" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="eyebrow">The launch video</p>
+    <h2 id="video-title">This is Pearl.</h2>
+    <div class="video-frame big"><img src="art/pearl-news.jpg" alt=""><span class="soon">The launch video premieres January 5.</span></div>
+    <p class="fine">Download Pearl and finish setup to become a Founding Member, with 3 months of Pro free. Your reading here carries over to your account.</p>
+    <div class="row center">
+      <a class="btn btn-primary" href="https://usepearl.app/download" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Download Pearl for Mac<span class="cap" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v13M6.5 12.5 12 18l5.5-5.5"/></svg></span></a>
+      <button class="btn btn-ghost" type="button" data-community>Join the community</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- For showing the demo: jump to the parts worth seeing. Not part of the product. -->
+<div class="demo" id="demo">
+  <button class="demo-tab" id="demo-tab" type="button" aria-expanded="false">Demo</button>
+  <div class="demo-menu" id="demo-menu" hidden>
+    <button type="button" data-demo="end">Skip to the end of this reading</button>
+    <button type="button" data-demo="limit">Put me just under the weekly limit</button>
+    <button type="button" data-demo="money">Add $5 to my balance</button>
+    <button type="button" data-demo="reset">Start over as a new reader</button>
+    <p class="demo-label">Pay after each line</p>
+    <div class="demo-pick"><button type="button" data-demo="pop-a">A · Burst</button><button type="button" data-demo="pop-b">B · Stack</button><button type="button" data-demo="pop-c">C · Streak</button></div>
+  </div>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/news.js"></script>
+<script src="js/stories.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/pops.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
