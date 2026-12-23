@@ -457,7 +457,8 @@ button.video-frame { display: block; width: 100%; padding: 0; border: 0; cursor:
 .launch-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.35); }
 .launch-bar b { display: block; height: 100%; background: #fff; transform: scaleX(0); transform-origin: left; }
 .launch-sound { position: absolute; top: 16px; right: 16px; padding: 8px 14px; border-radius: 999px; background: rgba(20,20,40,.6); color: #fff; font-size: .88rem; font-weight: 500; }
-.launch-skip { margin-top: 2px; }
+.launch-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 2px; }
+#launch-get svg { width: 16px; height: 16px; }
 /* "Watch the video again", quietly in the top left of the next step. */
 .rewatch { position: absolute; top: 0; left: var(--gutter); display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 9px; border-radius: 999px;
   font-size: .85rem; color: var(--ink-3); background: rgba(30,30,60,.04); transition: color .2s, background .2s; }
